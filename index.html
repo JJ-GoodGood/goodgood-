@@ -410,7 +410,14 @@
       if (Array.isArray(data.feeds)) state.feeds = data.feeds;
       if (state.currentUser) {
         const fresh = state.users.find(u => String(u.name).toLowerCase() === String(state.currentUser.name).toLowerCase());
-        if (fresh) state.currentUser = fresh;
+        if (fresh) {
+          state.currentUser = {
+            ...fresh,
+            isCreator: state.currentUser.isCreator || fresh.isCreator === true || fresh.isCreator === 'true',
+            channelName: state.currentUser.channelName || fresh.channelName || '',
+            channelDesc: state.currentUser.channelDesc || fresh.channelDesc || ''
+          };
+        }
       }
       saveLocal();
       renderAll();
@@ -507,7 +514,6 @@
   async function logout() {
     if (state.currentUser && isCreatorUser(state.currentUser)) {
       const name = state.currentUser.name;
-      // Kanal beim Abmelden automatisch löschen
       const u = state.users.find(x => String(x.name).toLowerCase() === name.toLowerCase());
       if (u) { u.isCreator = false; u.channelName = ''; u.channelDesc = ''; }
       await postToSheets({ action: 'deleteCreatorChannel', name });
@@ -756,7 +762,7 @@
     document.getElementById('channel-detail').classList.remove('hidden');
   }
 
-  /* CHATS (auch für normale Nutzer löschbar) */
+  /* CHATS */
   function startNewChat() {
     if (!state.currentUser) return showTab('auth');
     const target = prompt('Mit welchem Nutzernamen möchtest du chatten?');
@@ -917,7 +923,9 @@
     updateSidebar();
     renderNews();
     renderChat();
-    renderCreator();
+    if (document.getElementById('tab-creator').classList.contains('hidden')) {
+      renderCreator();
+    }
     if (isAdmin(state.currentUser)) renderAdmin();
   }
 
