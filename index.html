@@ -3,179 +3,264 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>goodgood! — Community Hub, News & Kurzvideo-Feed</title>
-  <meta name="description" content="goodgood! ist die kostenlose Community-Plattform mit Nachrichten, Kurzvideo-Feed, Creator-Kanälen und privaten Chats." />
-  <!-- HIER später den Google-Search-Console-Meta-Tag einfügen, falls du die Seite bei Google anmeldest -->
+  <title>goodgood! — Creator-Video-Hub</title>
   <link rel="icon" type="image/png" href="https://ibb.co/8g8NhggC" />
   <style>
     :root {
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent-1: #0ea5e9;
-      --accent-2: #2563eb;
+      --bg: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-elevated: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-1: #38bdf8;
+      --accent-2: #6366f1;
+      --accent-3: #ec4899;
       --danger: #ef4444;
       --success: #10b981;
-      --border: #e2e8f0;
-      --radius: 18px;
+      --radius: 20px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    html, body { height: 100%; width: 100%; overflow: hidden; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #0ea5e9 100%); color: var(--text); }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
 
-    .bg-orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.3; z-index: 0; pointer-events: none; animation: floatOrb 16s ease-in-out infinite alternate; }
-    .orb-1 { width: 420px; height: 420px; background: #38bdf8; top: -80px; left: -80px; }
-    .orb-2 { width: 500px; height: 500px; background: #6366f1; bottom: -140px; right: -100px; animation-delay: -5s; }
-    @keyframes floatOrb { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(40px,-30px) scale(1.12); } }
+    /* Ambient Glow Background */
+    .glow { position: fixed; border-radius: 50%; filter: blur(110px); opacity: 0.25; z-index: 0; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+    .glow-1 { width: 460px; height: 460px; background: var(--accent-1); top: -120px; left: -100px; }
+    .glow-2 { width: 520px; height: 520px; background: var(--accent-2); bottom: -160px; right: -100px; animation-delay: -6s; }
+    .glow-3 { width: 320px; height: 320px; background: var(--accent-3); top: 40%; left: 45%; opacity: 0.14; animation-delay: -3s; }
+    @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(45px,-35px) scale(1.1); } }
 
-    .app-shell { position: relative; z-index: 1; display: grid; grid-template-columns: 270px 1fr; width: 100vw; height: 100vh; }
+    .app-shell { position: relative; z-index: 1; display: grid; grid-template-columns: 268px 1fr; width: 100vw; height: 100vh; }
 
+    /* Sidebar */
     aside.sidebar {
-      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(22px);
-      border-right: 1px solid rgba(255,255,255,0.1); color: #fff;
+      background: rgba(9, 14, 26, 0.85); backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border);
       display: flex; flex-direction: column; justify-content: space-between; padding: 22px 16px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; padding: 6px 10px 20px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px; }
-    .brand-logo { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #38bdf8, #2563eb, #6366f1); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: #fff; box-shadow: 0 10px 25px rgba(56,189,248,0.4); transition: transform 0.25s; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 20px; cursor: pointer; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 22px; color: #fff;
+      box-shadow: 0 10px 28px rgba(99,102,241,0.45);
+      transition: transform 0.25s ease;
+    }
     .brand:hover .brand-logo { transform: rotate(-6deg) scale(1.06); }
-    .brand-name { font-size: 22px; font-weight: 900; letter-spacing: -0.6px; background: linear-gradient(90deg, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .brand-tag { font-size: 11px; color: #94a3b8; font-weight: 600; letter-spacing: 0.4px; }
+    .brand-name { font-size: 22px; font-weight: 900; letter-spacing: -0.6px; background: linear-gradient(90deg, #fff, #bae6fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand-tag { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 1px; }
 
     nav.side-nav { display: flex; flex-direction: column; gap: 6px; }
-    nav.side-nav button { width: 100%; border: none; background: transparent; color: #cbd5e1; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; text-align: left; }
-    nav.side-nav button:hover { background: rgba(255,255,255,0.08); color: #fff; transform: translateX(4px); }
-    nav.side-nav button.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; box-shadow: 0 8px 20px rgba(37,99,235,0.4); }
+    nav.side-nav button {
+      width: 100%; border: 1px solid transparent; background: transparent; color: #cbd5e1;
+      padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      transition: all 0.2s cubic-bezier(.4,0,.2,1); text-align: left;
+    }
+    nav.side-nav button:hover { background: rgba(255,255,255,0.06); color: #fff; transform: translateX(4px); }
+    nav.side-nav button.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.28));
+      border-color: rgba(56,189,248,0.45); color: #fff;
+      box-shadow: 0 8px 24px rgba(56,189,248,0.18);
+    }
 
-    .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; }
-    .user-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.07); padding: 10px 12px; border-radius: 14px; }
-    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #6366f1); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 14px; flex-shrink: 0; }
-    .admin-pill { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
-    .creator-pill { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; }
+    .user-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 10px 12px; border-radius: 14px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; font-size: 15px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.18);
+    }
+    .pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; display: inline-block; }
+    .pill-admin { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+    .pill-creator { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; }
 
-    main.workspace { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #f1f5f9; border-top-left-radius: 26px; border-bottom-left-radius: 26px; box-shadow: -20px 0 60px rgba(0,0,0,0.22); }
-    header.topbar { height: 70px; padding: 0 28px; background: rgba(255,255,255,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .topbar-title { font-size: 20px; font-weight: 800; color: #0f172a; }
-    .live-indicator { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--success); background: #ecfdf5; padding: 6px 12px; border-radius: 999px; }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulseDot 1.6s infinite; }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.4; } }
+    /* Main Workspace */
+    main.workspace { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header.topbar {
+      height: 70px; padding: 0 28px;
+      background: rgba(10, 15, 28, 0.72); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .topbar-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .live-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #34d399; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.28); padding: 6px 12px; border-radius: 999px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: pulseDot 1.6s infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.35; } }
 
     .content-scroll { flex: 1; overflow-y: auto; padding: 24px 28px; }
-    .tab-pane { animation: fadeSlideUp 0.3s cubic-bezier(.16,1,.3,1); }
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-pane { animation: fadeUp 0.3s cubic-bezier(.16,1,.3,1); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .hidden { display: none !important; }
 
-    .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 6px 24px rgba(15,23,42,0.04); margin-bottom: 20px; }
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 22px; }
-    .stat-card { background: linear-gradient(135deg, #fff, #f8fafc); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
-    .stat-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 28px; font-weight: 900; color: var(--accent-2); margin-top: 6px; }
+    .stat-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .stat-val { font-size: 30px; font-weight: 900; background: linear-gradient(90deg, #38bdf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 6px; }
 
-    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    input, textarea, select { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #f8fafc; outline: none; transition: all 0.2s; margin-bottom: 14px; }
-    input:focus, textarea:focus { border-color: var(--accent-2); background: #fff; box-shadow: 0 0 0 4px rgba(37,99,235,0.12); }
-    textarea { min-height: 95px; resize: vertical; }
+    /* Forms & Buttons */
+    label { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+      font-size: 14px; background: rgba(2,6,23,0.55); color: #fff; outline: none; transition: all 0.2s; margin-bottom: 14px;
+    }
+    input::placeholder, textarea::placeholder { color: #64748b; }
+    input:focus, textarea:focus { border-color: var(--accent-1); box-shadow: 0 0 0 4px rgba(56,189,248,0.16); }
+    textarea { min-height: 92px; resize: vertical; }
 
-    .upload-dropzone { border: 2px dashed #93c5fd; border-radius: 14px; padding: 24px 18px; text-align: center; background: #eff6ff; color: #1e40af; cursor: pointer; transition: all 0.2s; margin-bottom: 14px; }
-    .upload-dropzone:hover { background: #dbeafe; border-color: var(--accent-2); }
-    .upload-preview { max-width: 100%; max-height: 220px; border-radius: 12px; margin: 10px auto 0; display: block; }
+    .dropzone {
+      border: 2px dashed rgba(56,189,248,0.45); border-radius: 16px; padding: 26px 18px;
+      text-align: center; background: rgba(56,189,248,0.06); color: #bae6fd; cursor: pointer;
+      transition: all 0.2s; margin-bottom: 14px;
+    }
+    .dropzone:hover { background: rgba(56,189,248,0.12); border-color: var(--accent-1); transform: translateY(-2px); }
+    .preview-media { max-width: 100%; max-height: 220px; border-radius: 12px; margin: 12px auto 0; display: block; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; box-shadow: 0 8px 18px rgba(37,99,235,0.28); }
-    .btn-soft { background: #e0f2fe; color: #0369a1; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .btn-success { background: #dcfce7; color: #15803d; }
-    .btn-like { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
-    .btn-like.liked { background: #ef4444; border-color: #ef4444; color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 12px; padding: 11px 20px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; color: #fff;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); box-shadow: 0 8px 22px rgba(99,102,241,0.38); }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-soft { background: rgba(255,255,255,0.09); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-soft:hover { background: rgba(255,255,255,0.15); }
+    .btn-danger { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.38); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239,68,68,0.32); }
+    .btn-success { background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.38); color: #6ee7b7; }
+    .btn-like { background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+    .btn-like.liked { background: linear-gradient(135deg, #f43f5e, #ec4899); border-color: transparent; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
 
+    /* Toasts */
     .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
-    .toast { background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 14px; font-size: 14px; font-weight: 600; box-shadow: 0 14px 35px rgba(0,0,0,0.28); animation: toastIn 0.25s ease; }
-    .toast.error { background: #dc2626; }
-    .toast.success { background: #059669; }
+    .toast { background: #1e293b; border: 1px solid var(--border); color: #fff; padding: 14px 20px; border-radius: 14px; font-size: 14px; font-weight: 600; box-shadow: 0 18px 40px rgba(0,0,0,0.45); animation: toastIn 0.25s ease; }
+    .toast.error { background: #991b1b; border-color: #ef4444; }
+    .toast.success { background: #065f46; border-color: #10b981; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
 
-    .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
-    .news-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-    .news-img { width: 100%; height: 240px; object-fit: cover; background: #e2e8f0; display: block; }
-    .news-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
-
-    /* Größerer Video-Feed */
+    /* Video Feed Stage */
     .feed-stage {
-      background: #020617; border-radius: 22px; padding: 20px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: calc(100vh - 130px); color: #fff; position: relative;
-      box-shadow: 0 20px 50px rgba(2,6,23,0.35);
+      background: rgba(2,6,23,0.75); border: 1px solid var(--border); border-radius: 24px;
+      padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: calc(100vh - 130px); box-shadow: 0 25px 60px rgba(0,0,0,0.45);
     }
     .feed-stage video, .feed-stage img {
-      width: 100%; max-width: 1000px; max-height: calc(100vh - 280px);
-      object-fit: contain; border-radius: 16px; background: #000;
+      width: 100%; max-width: 1020px; max-height: calc(100vh - 290px);
+      object-fit: contain; border-radius: 18px; background: #000;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
     }
 
+    /* Schicke Kanalsuche */
+    .search-bar-wrap { position: relative; margin-bottom: 20px; }
+    .search-bar-wrap input {
+      padding: 15px 18px 15px 46px; font-size: 15px; border-radius: 16px;
+      background: rgba(2,6,23,0.65); margin-bottom: 0;
+    }
+    .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; opacity: 0.7; }
+
+    .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
+    .channel-card {
+      background: linear-gradient(160deg, rgba(30,41,59,0.75), rgba(15,23,42,0.92));
+      border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      cursor: pointer; transition: all 0.25s cubic-bezier(.16,1,.3,1);
+    }
+    .channel-card:hover { transform: translateY(-5px); border-color: rgba(56,189,248,0.55); box-shadow: 0 20px 40px rgba(56,189,248,0.16); }
+    .channel-banner { height: 74px; background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899); opacity: 0.85; }
+    .channel-card-body { padding: 0 18px 18px; margin-top: -28px; }
+    .channel-avatar-lg {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #0f172a; background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 10px;
+    }
+
+    /* Mein Kanal Hero */
+    .profile-hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.18));
+      border: 1px solid rgba(56,189,248,0.28); border-radius: 22px;
+      padding: 24px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .profile-hero .avatar { width: 88px; height: 88px; font-size: 36px; border: 3px solid rgba(255,255,255,0.28); }
+
+    /* Video Grid */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .video-tile { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .video-tile video, .video-tile img { width: 100%; height: 190px; object-fit: cover; background: #000; display: block; }
+    .video-tile-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+
     /* Chat */
-    .chat-shell { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - 135px); background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    .chat-sidebar { border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; background: #f8fafc; }
-    .chat-item { padding: 10px 12px; border-radius: 12px; cursor: pointer; margin-bottom: 6px; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .chat-item:hover { background: #e2e8f0; }
-    .chat-item.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; }
+    .chat-shell { display: grid; grid-template-columns: 270px 1fr; height: calc(100vh - 135px); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .chat-sidebar { border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; background: rgba(2,6,23,0.45); }
+    .chat-item { padding: 11px 12px; border-radius: 12px; cursor: pointer; margin-bottom: 6px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 10px; transition: 0.15s; }
+    .chat-item:hover { background: rgba(255,255,255,0.08); }
+    .chat-item.active { background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(99,102,241,0.34)); border: 1px solid rgba(56,189,248,0.4); }
     .chat-main { display: flex; flex-direction: column; height: 100%; }
-    .chat-header { padding: 14px 20px; border-bottom: 1px solid var(--border); font-weight: 800; font-size: 16px; background: #fff; display: flex; align-items: center; justify-content: space-between; }
-    .chat-history { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f1f5f9; }
-    .bubble { max-width: 72%; padding: 11px 16px; border-radius: 16px; font-size: 14px; line-height: 1.45; position: relative; }
+    .chat-header { padding: 14px 20px; border-bottom: 1px solid var(--border); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+    .chat-history { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { max-width: 72%; padding: 11px 16px; border-radius: 16px; font-size: 14px; line-height: 1.45; }
     .bubble.me { align-self: flex-end; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; border-bottom-right-radius: 4px; }
-    .bubble.other { align-self: flex-start; background: #fff; color: #0f172a; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .bubble-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10px; opacity: 0.8; margin-top: 5px; }
-    .bubble-del { background: transparent; border: none; color: inherit; cursor: pointer; font-size: 11px; opacity: 0.75; }
-    .bubble-del:hover { opacity: 1; text-decoration: underline; }
-    .chat-composer { padding: 14px 18px; border-top: 1px solid var(--border); background: #fff; display: flex; gap: 10px; }
+    .bubble.other { align-self: flex-start; background: var(--bg-elevated); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10px; opacity: 0.78; margin-top: 5px; }
+    .bubble-del { background: transparent; border: none; color: inherit; cursor: pointer; font-size: 11px; }
+    .bubble-del:hover { text-decoration: underline; }
+    .chat-composer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
     .chat-composer input { margin-bottom: 0; }
 
-    /* Kanalsuche */
-    .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
-    .channel-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; transition: 0.2s; }
-    .channel-card:hover { transform: translateY(-3px); border-color: var(--accent-2); box-shadow: 0 12px 24px rgba(37,99,235,0.12); }
-
+    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    th { background: #f8fafc; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 11px; }
+    th { color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .badge-ok { background: #dcfce7; color: #15803d; }
-    .badge-ban { background: #fee2e2; color: #b91c1c; }
-
+    .badge-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .badge-ban { background: rgba(239,68,68,0.2); color: #fca5a5; }
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-    .sub-tabs button { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .sub-tabs button.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    .sub-tabs button { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elevated); color: #e2e8f0; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .sub-tabs button.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; border-color: transparent; }
 
     @media (max-width: 860px) {
       .app-shell { grid-template-columns: 1fr; }
-      aside.sidebar { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; flex-direction: row; padding: 8px 6px; z-index: 100; border-right: none; border-top: 1px solid rgba(255,255,255,0.15); }
+      aside.sidebar { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; flex-direction: row; padding: 8px 6px; z-index: 100; border-right: none; border-top: 1px solid var(--border); }
       .brand, .sidebar-footer { display: none; }
       nav.side-nav { flex-direction: row; width: 100%; justify-content: space-around; }
       nav.side-nav button { justify-content: center; padding: 8px; font-size: 11px; flex-direction: column; gap: 2px; }
-      main.workspace { border-radius: 0; padding-bottom: 68px; }
+      main.workspace { padding-bottom: 68px; }
       .chat-shell { grid-template-columns: 1fr; height: calc(100vh - 200px); }
     }
   </style>
 </head>
 <body>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="glow glow-3"></div>
   <div id="toast-container" class="toast-container"></div>
 
   <div class="app-shell">
     <aside class="sidebar">
       <div>
-        <div class="brand" onclick="showTab('news')">
+        <div class="brand" onclick="showTab('feed')">
           <div class="brand-logo">g</div>
           <div>
             <div class="brand-name">goodgood!</div>
-            <div class="brand-tag">COMMUNITY HUB</div>
+            <div class="brand-tag">CREATOR HUB</div>
           </div>
         </div>
         <nav class="side-nav">
-          <button id="nav-news" class="active" onclick="showTab('news')">📰 Nachrichten</button>
-          <button id="nav-feed" onclick="showTab('feed')">🎬 Feed</button>
+          <button id="nav-feed" class="active" onclick="showTab('feed')">🎬 Video-Feed</button>
           <button id="nav-channels" onclick="showTab('channels')">🔎 Kanalsuche</button>
+          <button id="nav-mychannel" class="hidden" onclick="showTab('mychannel')">🌟 Mein Kanal</button>
           <button id="nav-chat" onclick="showTab('chat')">💬 Chats</button>
           <button id="nav-creator" onclick="showTab('creator')">✨ Creator</button>
           <button id="nav-admin" class="hidden" onclick="showTab('admin')">🛡️ Admin</button>
@@ -189,61 +274,91 @@
 
     <main class="workspace">
       <header class="topbar">
-        <div id="topbar-title" class="topbar-title">Nachrichten</div>
+        <div id="topbar-title" class="topbar-title">Video-Feed</div>
         <div style="display:flex; align-items:center; gap:12px;">
-          <div class="live-indicator"><span class="live-dot"></span> Live</div>
-          <button class="btn btn-soft btn-sm" onclick="syncFromSheets(true)">↻ Aktualisieren</button>
+          <div class="live-badge"><span class="live-dot"></span> Live</div>
+          <button class="btn btn-soft btn-sm" onclick="syncFromSheets(true)">↻ Sync</button>
         </div>
       </header>
 
       <div class="content-scroll">
         <!-- AUTH -->
         <section id="tab-auth" class="tab-pane hidden">
-          <div class="card" style="max-width:480px; margin:30px auto; padding:32px;">
-            <h2 style="font-size:24px; margin-bottom:8px;">Bei goodgood! anmelden</h2>
-            <p style="color:var(--muted); font-size:14px; margin-bottom:20px;">Wähle deinen eindeutigen Nutzernamen und gib deine E-Mail-Adresse ein.</p>
+          <div class="card" style="max-width:460px; margin:40px auto; padding:34px;">
+            <h2 style="font-size:26px; margin-bottom:8px;">Willkommen bei goodgood!</h2>
+            <p style="color:var(--muted); font-size:14px; margin-bottom:22px;">Melde dich an oder erstelle dein Konto.</p>
             <form onsubmit="handleAuth(event)">
-              <label>Nutzername (jeder Name nur 1x)</label>
+              <label>Nutzername (einmalig)</label>
               <input type="text" id="auth-name" placeholder="z. B. Franz" required />
               <label>E-Mail-Adresse</label>
               <input type="text" id="auth-email" placeholder="deine@email.de" required />
-              <button type="submit" class="btn btn-primary" style="width:100%;">Anmelden / Konto erstellen</button>
+              <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">Anmelden / Konto erstellen</button>
             </form>
-            <div id="auth-key-area" class="hidden" style="margin-top:18px; background:#eff6ff; padding:16px; border-radius:12px; border:1px dashed var(--accent-2);">
-              <div style="font-size:12px; font-weight:700; color:var(--accent-2);">DEIN PERSÖNLICHER SCHLÜSSEL:</div>
+            <div id="auth-key-area" class="hidden" style="margin-top:18px; background:rgba(56,189,248,0.12); padding:16px; border-radius:14px; border:1px dashed var(--accent-1);">
+              <div style="font-size:11px; font-weight:800; color:var(--accent-1);">DEIN SCHLÜSSEL:</div>
               <div id="auth-key-value" style="font-family:monospace; font-size:17px; font-weight:900; margin:8px 0;"></div>
-              <button class="btn btn-soft btn-sm" onclick="showTab('news')">Starten →</button>
+              <button class="btn btn-soft btn-sm" onclick="showTab('feed')">Los geht's →</button>
             </div>
           </div>
         </section>
 
-        <!-- NEWS -->
-        <section id="tab-news" class="tab-pane">
-          <div id="news-list" class="news-grid"></div>
-        </section>
-
         <!-- FEED -->
-        <section id="tab-feed" class="tab-pane hidden">
+        <section id="tab-feed" class="tab-pane">
           <div id="feed-container" class="feed-stage"></div>
         </section>
 
         <!-- KANALSUCHE -->
         <section id="tab-channels" class="tab-pane hidden">
           <div class="card">
-            <h2>Creator-Kanäle suchen</h2>
-            <p style="color:var(--muted); font-size:14px; margin-bottom:14px;">Finde alle angemeldeten Creator und schaue dir ihre Videos an.</p>
-            <input type="text" id="channel-search" placeholder="Kanalname oder Creator suchen..." oninput="renderChannels()" />
+            <h2 style="font-size:24px; margin-bottom:6px;">🔎 Creator-Kanäle entdecken</h2>
+            <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">Finde aktive Creator und schaue dir ihre Videos an.</p>
+            <div class="search-bar-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="channel-search" placeholder="Nach Kanalname oder Creator suchen..." oninput="renderChannels()" />
+            </div>
             <div id="channel-list" class="channel-grid"></div>
           </div>
+
           <div id="channel-detail" class="card hidden">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-              <div>
-                <h2 id="cd-name"></h2>
-                <p id="cd-desc" style="color:var(--muted); font-size:14px;"></p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div id="cd-avatar"></div>
+                <div>
+                  <h2 id="cd-name" style="font-size:22px;"></h2>
+                  <p id="cd-desc" style="color:var(--muted); font-size:14px;"></p>
+                </div>
               </div>
-              <button class="btn btn-soft btn-sm" onclick="document.getElementById('channel-detail').classList.add('hidden')">← Zurück</button>
+              <button class="btn btn-soft btn-sm" onclick="document.getElementById('channel-detail').classList.add('hidden')">← Alle Kanäle</button>
             </div>
-            <div id="cd-videos" class="news-grid"></div>
+            <div id="cd-videos" class="video-grid"></div>
+          </div>
+        </section>
+
+        <!-- MEIN KANAL (NEU!) -->
+        <section id="tab-mychannel" class="tab-pane hidden">
+          <div id="mychannel-hero" class="profile-hero"></div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="margin-bottom:6px;">✏️ Kanal-Profil bearbeiten</h2>
+              <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Ändere dein Profilbild, deinen Kanalnamen oder deine Beschreibung.</p>
+              <form onsubmit="saveMyChannelProfile(event)">
+                <label>Profilbild vom Computer</label>
+                <div class="dropzone" onclick="document.getElementById('mc-avatar-file').click()" style="padding:18px;">
+                  <div>🖼️ Klicken, um ein neues Profilbild auszuwählen</div>
+                  <img id="mc-avatar-preview" class="preview-media hidden" style="width:96px; height:96px; border-radius:50%; object-fit:cover;" />
+                </div>
+                <input type="file" id="mc-avatar-file" accept="image/*" class="hidden" onchange="previewAvatarFile(this)" />
+                <label>Kanalname</label>
+                <input type="text" id="mc-name" required />
+                <label>Beschreibung</label>
+                <textarea id="mc-desc" placeholder="Erzähl etwas über deinen Kanal..."></textarea>
+                <button type="submit" class="btn btn-primary" style="width:100%;">💾 Änderungen speichern</button>
+              </form>
+            </div>
+            <div class="card">
+              <h2 style="margin-bottom:14px;">🎥 Deine veröffentlichten Videos</h2>
+              <div id="mc-videos" class="video-grid"></div>
+            </div>
           </div>
         </section>
 
@@ -278,57 +393,37 @@
         <section id="tab-creator" class="tab-pane hidden">
           <div id="creator-need-login" class="card hidden" style="text-align:center; padding:50px 20px;">
             <h2>Anmeldung erforderlich</h2>
-            <p style="color:var(--muted); margin:10px 0 20px;">Um Inhalte zu erstellen, musst du dich zuerst anmelden und als Creator eintragen.</p>
+            <p style="color:var(--muted); margin:10px 0 20px;">Melde dich an, um deinen eigenen Creator-Kanal zu starten.</p>
             <button class="btn btn-primary" onclick="showTab('auth')">Jetzt anmelden</button>
           </div>
 
           <div id="creator-need-register" class="card hidden" style="max-width:520px; margin:20px auto;">
-            <h2>Als Creator eintragen</h2>
-            <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">Erstelle deinen eigenen Kanal! Andere finden dich dann in der <strong>Kanalsuche</strong>. <em>Hinweis: Wenn du dich abmeldest, wird dein Kanal automatisch gelöscht.</em></p>
+            <h2>✨ Als Creator eintragen</h2>
+            <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">Erstelle deinen Kanal und lade Videos hoch. Du bekommst danach automatisch deinen Bereich <strong>„Mein Kanal“</strong>.</p>
             <form onsubmit="registerCreator(event)">
               <label>Dein Kanalname</label>
               <input type="text" id="cr-channel-name" placeholder="z. B. Jonas Clips" required />
-              <label>Kurze Beschreibung</label>
+              <label>Beschreibung</label>
               <textarea id="cr-channel-desc" placeholder="Was gibt es auf deinem Kanal zu sehen?"></textarea>
-              <button type="submit" class="btn btn-primary" style="width:100%;">✨ Creator-Kanal erstellen</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Creator-Kanal starten</button>
             </form>
           </div>
 
-          <div id="creator-forms" class="grid-2 hidden">
-            <div class="card">
-              <h2 style="margin-bottom:6px;">📰 Nachricht + Foto hochladen</h2>
-              <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Wähle ein Foto direkt vom Computer.</p>
-              <form onsubmit="addNews(event)">
-                <label>Überschrift</label>
-                <input type="text" id="news-title" placeholder="Titel der Nachricht" required />
-                <label>Text</label>
-                <textarea id="news-body" placeholder="Was gibt es Neues?" required></textarea>
-                <label>Foto (optional)</label>
-                <div class="upload-dropzone" onclick="document.getElementById('news-file').click()">
-                  <div>📷 Klicken, um ein Foto auszuwählen (max. ca. 1.5 MB)</div>
-                  <img id="news-preview" class="upload-preview hidden" />
-                </div>
-                <input type="file" id="news-file" accept="image/*" class="hidden" onchange="previewNewsFile(this)" />
-                <button type="submit" class="btn btn-primary" style="width:100%;">Nachricht veröffentlichen</button>
-              </form>
-            </div>
-
-            <div class="card">
-              <h2 style="margin-bottom:6px;">🎬 Video für deinen Kanal & Feed</h2>
-              <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Wähle ein Video oder Bild direkt vom Computer.</p>
-              <form onsubmit="addFeed(event)">
-                <label>Titel</label>
-                <input type="text" id="feed-title" placeholder="Titel des Videos" required />
-                <label>Datei auswählen</label>
-                <div class="upload-dropzone" onclick="document.getElementById('feed-file').click()">
-                  <div>🎥 Video oder Foto vom Computer wählen</div>
-                  <video id="feed-preview-video" class="upload-preview hidden" controls></video>
-                  <img id="feed-preview-img" class="upload-preview hidden" />
-                </div>
-                <input type="file" id="feed-file" accept="video/*,image/*" class="hidden" onchange="previewFeedFile(this)" />
-                <button type="submit" class="btn btn-primary" style="width:100%;">Im Feed & Kanal veröffentlichen</button>
-              </form>
-            </div>
+          <div id="creator-forms" class="card hidden" style="max-width:620px; margin:10px auto;">
+            <h2 style="margin-bottom:6px;">🎬 Neues Video / Bild hochladen</h2>
+            <p style="color:var(--muted); font-size:13px; margin-bottom:18px;">Lade dein Video direkt vom Computer hoch. Es erscheint im <strong>Video-Feed</strong> und auf <strong>Mein Kanal</strong>.</p>
+            <form onsubmit="addFeed(event)">
+              <label>Titel</label>
+              <input type="text" id="feed-title" placeholder="Titel des Videos" required />
+              <label>Datei vom Computer</label>
+              <div class="dropzone" onclick="document.getElementById('feed-file').click()">
+                <div>🎥 Klicken, um ein Video oder Bild auszuwählen (max. 2.5 MB)</div>
+                <video id="feed-preview-video" class="preview-media hidden" controls></video>
+                <img id="feed-preview-img" class="preview-media hidden" />
+              </div>
+              <input type="file" id="feed-file" accept="video/*,image/*" class="hidden" onchange="previewFeedFile(this)" />
+              <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">🚀 Jetzt veröffentlichen</button>
+            </form>
           </div>
         </section>
 
@@ -366,14 +461,13 @@
   const ADMIN_NAME = 'jonas';
   const ADMIN_EMAIL = 'jjcool12';
 
-  let pendingNewsImage = '';
   let pendingFeedData = '';
   let pendingFeedType = 'video';
+  let pendingAvatarData = '';
 
   let state = {
     users: JSON.parse(localStorage.getItem('gg_users') || '[]'),
     chats: JSON.parse(localStorage.getItem('gg_chats') || '[]'),
-    news: JSON.parse(localStorage.getItem('gg_news') || '[]'),
     feeds: JSON.parse(localStorage.getItem('gg_feeds') || '[]'),
     currentUser: JSON.parse(localStorage.getItem('gg_currentUser') || 'null'),
     likedIds: JSON.parse(localStorage.getItem('gg_liked') || '[]'),
@@ -388,13 +482,12 @@
     t.className = 'toast ' + type;
     t.textContent = msg;
     c.appendChild(t);
-    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3400);
   }
 
   function saveLocal() {
     localStorage.setItem('gg_users', JSON.stringify(state.users));
     localStorage.setItem('gg_chats', JSON.stringify(state.chats));
-    localStorage.setItem('gg_news', JSON.stringify(state.news));
     localStorage.setItem('gg_feeds', JSON.stringify(state.feeds));
     localStorage.setItem('gg_currentUser', JSON.stringify(state.currentUser));
     localStorage.setItem('gg_liked', JSON.stringify(state.likedIds));
@@ -406,7 +499,6 @@
       const data = await res.json();
       if (Array.isArray(data.users)) state.users = data.users;
       if (Array.isArray(data.chats)) state.chats = data.chats;
-      if (Array.isArray(data.news)) state.news = data.news;
       if (Array.isArray(data.feeds)) state.feeds = data.feeds;
       if (state.currentUser) {
         const fresh = state.users.find(u => String(u.name).toLowerCase() === String(state.currentUser.name).toLowerCase());
@@ -415,15 +507,16 @@
             ...fresh,
             isCreator: state.currentUser.isCreator || fresh.isCreator === true || fresh.isCreator === 'true',
             channelName: state.currentUser.channelName || fresh.channelName || '',
-            channelDesc: state.currentUser.channelDesc || fresh.channelDesc || ''
+            channelDesc: state.currentUser.channelDesc || fresh.channelDesc || '',
+            avatar: state.currentUser.avatar || fresh.avatar || ''
           };
         }
       }
       saveLocal();
       renderAll();
-      if (showMsg) toast('Daten aktualisiert!', 'success');
+      if (showMsg) toast('Alles aktuell!', 'success');
     } catch (e) {
-      if (showMsg) toast('Konnte Daten nicht laden.', 'error');
+      if (showMsg) toast('Verbindung fehlgeschlagen.', 'error');
     }
   }
 
@@ -441,12 +534,25 @@
   }
 
   function isAdmin(u) { return u && u.role === 'admin'; }
-  function isCreatorUser(u) { return u && (u.isCreator === true || u.isCreator === 'true' || (u.channelName && String(u.channelName).trim() !== '')); }
+  function isCreatorUser(u) {
+    if (!u) return false;
+    return u.isCreator === true || u.isCreator === 'true' || (u.channelName && String(u.channelName).trim() !== '');
+  }
+
+  function renderAvatarHtml(user, sizeClass = 'avatar') {
+    const src = user && user.avatar && String(user.avatar).startsWith('data:image') ? user.avatar : '';
+    if (src) return `<img class="${sizeClass}" src="${src}" alt="">`;
+    const letter = user && user.name ? escapeHtml(user.name[0]).toUpperCase() : '?';
+    return `<div class="${sizeClass}">${letter}</div>`;
+  }
 
   function showTab(tab) {
-    const titles = { news: 'Nachrichten', feed: 'Kurzvideo-Feed', channels: 'Kanalsuche', chat: 'Private Chats', creator: 'Creator-Studio', admin: 'Admin-Zentrale', auth: 'Anmelden' };
+    const titles = {
+      feed: 'Video-Feed', channels: 'Kanalsuche', mychannel: 'Mein Kanal',
+      chat: 'Private Chats', creator: 'Creator-Studio', admin: 'Admin-Zentrale', auth: 'Anmelden'
+    };
     document.getElementById('topbar-title').textContent = titles[tab] || 'goodgood!';
-    ['auth','news','feed','channels','chat','creator','admin'].forEach(t => {
+    ['auth','feed','channels','mychannel','chat','creator','admin'].forEach(t => {
       document.getElementById('tab-' + t).classList.add('hidden');
       const b = document.getElementById('nav-' + t);
       if (b) b.classList.remove('active');
@@ -456,6 +562,7 @@
     if (ab) ab.classList.add('active');
     if (tab === 'feed') shuffleAndRenderFeed();
     if (tab === 'channels') renderChannels();
+    if (tab === 'mychannel') renderMyChannel();
     if (tab === 'chat') renderChat();
     if (tab === 'creator') renderCreator();
     if (tab === 'admin') renderAdmin();
@@ -481,7 +588,7 @@
     }
 
     if (isAdminLogin) {
-      const adminAcc = existing || { id: 'admin-1', name: 'Jonas', email: 'JJCOOL12', key: 'GG-ADMIN-JONAS', role: 'admin', banned: false, isCreator: false, channelName: '', channelDesc: '' };
+      const adminAcc = existing || { id: 'admin-1', name: 'Jonas', email: 'JJCOOL12', key: 'GG-ADMIN-JONAS', role: 'admin', banned: false, isCreator: false, channelName: '', channelDesc: '', avatar: '' };
       adminAcc.role = 'admin';
       if (!existing) { state.users.push(adminAcc); await postToSheets({ action: 'register', ...adminAcc }); }
       state.currentUser = adminAcc;
@@ -493,13 +600,10 @@
       return;
     }
 
-    if (existing) {
-      toast('Dieser Nutzername ist bereits vergeben!', 'error');
-      return;
-    }
+    if (existing) { toast('Dieser Nutzername ist bereits vergeben!', 'error'); return; }
 
     const key = 'GG-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-    const newUser = { id: Date.now().toString(), name, email, key, role: 'user', banned: false, isCreator: false, channelName: '', channelDesc: '' };
+    const newUser = { id: Date.now().toString(), name, email, key, role: 'user', banned: false, isCreator: false, channelName: '', channelDesc: '', avatar: '' };
     state.users.push(newUser);
     state.currentUser = newUser;
     saveLocal();
@@ -517,7 +621,7 @@
       const u = state.users.find(x => String(x.name).toLowerCase() === name.toLowerCase());
       if (u) { u.isCreator = false; u.channelName = ''; u.channelDesc = ''; }
       await postToSheets({ action: 'deleteCreatorChannel', name });
-      toast('Du wurdest abgemeldet und dein Creator-Kanal wurde gelöscht.');
+      toast('Abgemeldet – dein Creator-Kanal wurde entfernt.');
     }
     state.currentUser = null;
     state.activeChatPartner = null;
@@ -530,24 +634,27 @@
     const card = document.getElementById('sidebar-user');
     const loginBtn = document.getElementById('nav-auth');
     const adminBtn = document.getElementById('nav-admin');
+    const myChannelBtn = document.getElementById('nav-mychannel');
     if (state.currentUser) {
       card.classList.remove('hidden');
       card.innerHTML = `
         <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <div class="user-avatar">${escapeHtml(state.currentUser.name[0]).toUpperCase()}</div>
+          ${renderAvatarHtml(state.currentUser, 'avatar')}
           <div style="min-width:0;">
             <div style="font-weight:800; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(state.currentUser.name)}</div>
-            ${isAdmin(state.currentUser) ? '<span class="admin-pill">Admin</span>' : (isCreatorUser(state.currentUser) ? '<span class="creator-pill">Creator</span>' : '<span style="font-size:11px; color:#94a3b8;">Mitglied</span>')}
+            ${isAdmin(state.currentUser) ? '<span class="pill pill-admin">Admin</span>' : (isCreatorUser(state.currentUser) ? '<span class="pill pill-creator">Creator</span>' : '<span style="font-size:11px; color:var(--muted);">Mitglied</span>')}
           </div>
         </div>
         <button class="btn btn-danger btn-sm" onclick="logout()" title="Abmelden">↪</button>
       `;
       loginBtn.classList.add('hidden');
       adminBtn.classList.toggle('hidden', !isAdmin(state.currentUser));
+      myChannelBtn.classList.toggle('hidden', !isCreatorUser(state.currentUser));
     } else {
       card.classList.add('hidden');
       loginBtn.classList.remove('hidden');
       adminBtn.classList.add('hidden');
+      myChannelBtn.classList.add('hidden');
     }
   }
 
@@ -563,26 +670,80 @@
     const u = state.users.find(x => String(x.name).toLowerCase() === state.currentUser.name.toLowerCase());
     if (u) { u.isCreator = true; u.channelName = channelName; u.channelDesc = channelDesc; }
     saveLocal();
-    await postToSheets({ action: 'registerCreator', name: state.currentUser.name, channelName, channelDesc });
-    toast(`Kanal „${channelName}“ erstellt!`, 'success');
+    await postToSheets({ action: 'registerCreator', name: state.currentUser.name, channelName, channelDesc, avatar: state.currentUser.avatar || '' });
+    toast(`Kanal „${channelName}“ ist jetzt live!`, 'success');
     updateSidebar();
-    renderCreator();
+    showTab('mychannel');
   }
 
-  /* File Previews */
-  function previewNewsFile(input) {
+  /* Mein Kanal */
+  function previewAvatarFile(input) {
     const file = input.files[0];
     if (!file) return;
-    if (file.size > 1.8 * 1024 * 1024) { toast('Bitte ein kleineres Bild wählen (max. 1.8 MB).', 'error'); input.value = ''; return; }
+    if (file.size > 1.2 * 1024 * 1024) { toast('Profilbild zu groß (max. 1.2 MB).', 'error'); input.value = ''; return; }
     const reader = new FileReader();
     reader.onload = e => {
-      pendingNewsImage = e.target.result;
-      const img = document.getElementById('news-preview');
-      img.src = e.target.result; img.classList.remove('hidden');
+      pendingAvatarData = e.target.result;
+      const img = document.getElementById('mc-avatar-preview');
+      img.src = e.target.result;
+      img.classList.remove('hidden');
     };
     reader.readAsDataURL(file);
   }
 
+  async function saveMyChannelProfile(e) {
+    e.preventDefault();
+    if (!state.currentUser) return;
+    const channelName = document.getElementById('mc-name').value.trim();
+    const channelDesc = document.getElementById('mc-desc').value.trim();
+    const avatar = pendingAvatarData || state.currentUser.avatar || '';
+    state.currentUser.channelName = channelName;
+    state.currentUser.channelDesc = channelDesc;
+    state.currentUser.avatar = avatar;
+    const u = state.users.find(x => String(x.name).toLowerCase() === state.currentUser.name.toLowerCase());
+    if (u) { u.channelName = channelName; u.channelDesc = channelDesc; u.avatar = avatar; u.isCreator = true; }
+    pendingAvatarData = '';
+    document.getElementById('mc-avatar-preview').classList.add('hidden');
+    saveLocal();
+    await postToSheets({ action: 'registerCreator', name: state.currentUser.name, channelName, channelDesc, avatar });
+    updateSidebar();
+    renderMyChannel();
+    toast('Profil gespeichert!', 'success');
+  }
+
+  function renderMyChannel() {
+    if (!state.currentUser || !isCreatorUser(state.currentUser)) return;
+    const u = state.currentUser;
+    const myVids = state.feeds.filter(f => String(f.author).toLowerCase() === String(u.name).toLowerCase());
+    document.getElementById('mychannel-hero').innerHTML = `
+      ${renderAvatarHtml(u, 'avatar')}
+      <div style="flex:1; min-width:200px;">
+        <div style="font-size:26px; font-weight:900;">${escapeHtml(u.channelName || u.name)}</div>
+        <div style="color:var(--muted); font-size:14px; margin-top:4px;">${escapeHtml(u.channelDesc || 'Noch keine Beschreibung')}</div>
+        <div style="margin-top:8px; font-size:12px; color:var(--accent-1); font-weight:700;">@${escapeHtml(u.name)} • ${myVids.length} Video(s)</div>
+      </div>
+      <button class="btn btn-primary" onclick="showTab('creator')">+ Neues Video</button>
+    `;
+    document.getElementById('mc-name').value = u.channelName || '';
+    document.getElementById('mc-desc').value = u.channelDesc || '';
+    document.getElementById('mc-videos').innerHTML = myVids.map(v => {
+      const isImg = v.mediaType === 'image' || String(v.videoUrl).startsWith('data:image');
+      return `
+        <div class="video-tile">
+          ${isImg ? `<img src="${v.videoUrl}">` : `<video src="${v.videoUrl}" controls></video>`}
+          <div class="video-tile-body">
+            <div>
+              <strong>${escapeHtml(v.title)}</strong>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">❤️ ${Number(v.likes || 0)} Likes</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="deleteFeedItem('${v.id}', true)">🗑 Löschen</button>
+          </div>
+        </div>
+      `;
+    }).join('') || '<p style="color:var(--muted);">Du hast noch keine Videos hochgeladen.</p>';
+  }
+
+  /* File Previews (Feed) */
   function previewFeedFile(input) {
     const file = input.files[0];
     if (!file) return;
@@ -596,52 +757,6 @@
       else { pendingFeedType = 'video'; v.src = e.target.result; v.classList.remove('hidden'); img.classList.add('hidden'); }
     };
     reader.readAsDataURL(file);
-  }
-
-  /* NEWS */
-  async function addNews(e) {
-    e.preventDefault();
-    const item = {
-      id: Date.now().toString(),
-      title: document.getElementById('news-title').value.trim(),
-      body: document.getElementById('news-body').value.trim(),
-      image: pendingNewsImage || '',
-      author: state.currentUser.name,
-      createdAt: new Date().toLocaleString('de-DE')
-    };
-    state.news.unshift(item);
-    saveLocal();
-    await postToSheets({ action: 'addNews', ...item });
-    pendingNewsImage = '';
-    document.getElementById('news-preview').classList.add('hidden');
-    e.target.reset();
-    toast('Nachricht veröffentlicht!', 'success');
-    showTab('news');
-  }
-
-  async function deleteNewsItem(id) {
-    if (!confirm('Nachricht wirklich löschen?')) return;
-    state.news = state.news.filter(n => String(n.id) !== String(id));
-    saveLocal();
-    await postToSheets({ action: 'deleteNews', id });
-    renderNews();
-  }
-
-  function renderNews() {
-    const el = document.getElementById('news-list');
-    if (!state.news.length) { el.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Noch keine Nachrichten.</div>'; return; }
-    const admin = isAdmin(state.currentUser);
-    el.innerHTML = state.news.map(n => `
-      <div class="news-card">
-        ${n.image && String(n.image).startsWith('data:image') ? `<img class="news-img" src="${n.image}" alt="">` : (n.image && String(n.image).startsWith('http') ? `<img class="news-img" src="${escapeHtml(n.image)}" alt="">` : '')}
-        <div class="news-body">
-          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">von <strong>${escapeHtml(n.author)}</strong> • ${escapeHtml(n.createdAt || '')}</div>
-          <h3 style="font-size:18px; margin-bottom:8px;">${escapeHtml(n.title)}</h3>
-          <p style="font-size:14px; color:#334155; line-height:1.5; flex:1; white-space:pre-wrap;">${escapeHtml(n.body)}</p>
-          ${admin ? `<div style="margin-top:12px;"><button class="btn btn-danger btn-sm" onclick="deleteNewsItem('${n.id}')">🗑 Löschen</button></div>` : ''}
-        </div>
-      </div>
-    `).join('');
   }
 
   /* FEED + LIKES */
@@ -667,13 +782,13 @@
     document.getElementById('feed-preview-img').classList.add('hidden');
     e.target.reset();
     toast('Video veröffentlicht!', 'success');
-    showTab('feed');
+    showTab('mychannel');
   }
 
   async function likeFeedItem(id) {
     const item = state.feeds.find(f => String(f.id) === String(id));
     if (!item) return;
-    if (state.likedIds.includes(String(id))) { toast('Du hast dieses Video schon geliked.'); return; }
+    if (state.likedIds.includes(String(id))) { toast('Schon geliked.'); return; }
     state.likedIds.push(String(id));
     item.likes = Number(item.likes || 0) + 1;
     saveLocal();
@@ -694,17 +809,27 @@
     renderFeed();
   }
 
-  async function deleteFeedItem(id) {
-    if (!confirm('Video löschen?')) return;
+  async function deleteFeedItem(id, fromMyChannel = false) {
+    if (!confirm('Video wirklich löschen?')) return;
     state.feeds = state.feeds.filter(f => String(f.id) !== String(id));
     saveLocal();
     await postToSheets({ action: 'deleteFeed', id });
-    shuffleAndRenderFeed();
+    if (fromMyChannel) renderMyChannel();
+    else shuffleAndRenderFeed();
+    toast('Video gelöscht.');
   }
 
   function renderFeed() {
     const el = document.getElementById('feed-container');
-    if (!state.shuffledFeeds.length) { el.innerHTML = '<div style="text-align:center; color:#94a3b8;">Noch keine Videos im Feed.</div>'; return; }
+    if (!state.shuffledFeeds.length) {
+      el.innerHTML = `<div style="text-align:center; color:var(--muted);">
+        <div style="font-size:46px; margin-bottom:10px;">🎬</div>
+        <div style="font-size:18px; font-weight:700; color:#fff;">Noch keine Videos im Feed</div>
+        <p style="margin:6px 0 18px;">Werde der erste Creator und lade ein Video hoch!</p>
+        <button class="btn btn-primary" onclick="showTab('creator')">Jetzt Creator werden</button>
+      </div>`;
+      return;
+    }
     const v = state.shuffledFeeds[state.currentFeedIndex];
     const isImg = v.mediaType === 'image' || String(v.videoUrl).startsWith('data:image');
     const liked = state.likedIds.includes(String(v.id));
@@ -713,7 +838,7 @@
       ${isImg ? `<img src="${v.videoUrl}" alt="">` : `<video src="${v.videoUrl}" controls autoplay onended="nextRandomFeed()"></video>`}
       <div style="margin-top:16px; text-align:center;">
         <div style="font-size:22px; font-weight:800;">${escapeHtml(v.title)}</div>
-        <div style="font-size:13px; color:#94a3b8; margin-top:4px;">Kanal: <strong>${escapeHtml(v.channelName || v.author)}</strong></div>
+        <div style="font-size:13px; color:var(--muted); margin-top:4px;">Kanal: <strong>${escapeHtml(v.channelName || v.author)}</strong></div>
       </div>
       <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center;">
         <button class="btn btn-like ${liked ? 'liked' : ''}" onclick="likeFeedItem('${v.id}')">❤️ ${Number(v.likes || 0)}</button>
@@ -725,36 +850,45 @@
 
   /* KANALSUCHE */
   function renderChannels() {
-    const q = (document.getElementById('channel-search').value || '').toLowerCase();
-    const creators = state.users.filter(u => isCreatorUser(u) &&
-      (String(u.channelName).toLowerCase().includes(q) || String(u.name).toLowerCase().includes(q)));
+    const q = (document.getElementById('channel-search').value || '').toLowerCase().trim();
+    const creators = state.users.filter(u => isCreatorUser(u) && (
+      !q ||
+      String(u.channelName || '').toLowerCase().includes(q) ||
+      String(u.name || '').toLowerCase().includes(q) ||
+      String(u.channelDesc || '').toLowerCase().includes(q)
+    ));
     const el = document.getElementById('channel-list');
     el.innerHTML = creators.map(c => {
       const count = state.feeds.filter(f => String(f.author).toLowerCase() === String(c.name).toLowerCase()).length;
       return `
         <div class="channel-card" onclick="openChannel('${escapeHtml(c.name)}')">
-          <div style="font-size:18px; font-weight:800; color:var(--accent-2);">${escapeHtml(c.channelName)}</div>
-          <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">Creator: ${escapeHtml(c.name)} • ${count} Video(s)</div>
-          <div style="font-size:13px; color:#334155;">${escapeHtml(c.channelDesc || 'Keine Beschreibung')}</div>
+          <div class="channel-banner"></div>
+          <div class="channel-card-body">
+            ${renderAvatarHtml(c, 'channel-avatar-lg')}
+            <div style="font-size:18px; font-weight:800;">${escapeHtml(c.channelName || c.name)}</div>
+            <div style="font-size:12px; color:var(--accent-1); font-weight:700; margin:3px 0 8px;">@${escapeHtml(c.name)} • ${count} Video(s)</div>
+            <div style="font-size:13px; color:var(--muted); line-height:1.4;">${escapeHtml(c.channelDesc || 'Keine Beschreibung')}</div>
+          </div>
         </div>
       `;
-    }).join('') || '<p style="color:var(--muted);">Keine aktiven Creator-Kanäle gefunden.</p>';
+    }).join('') || `<div style="grid-column:1/-1; text-align:center; padding:34px; color:var(--muted);">Keine Creator-Kanäle gefunden.</div>`;
   }
 
   function openChannel(authorName) {
     const c = state.users.find(u => String(u.name).toLowerCase() === String(authorName).toLowerCase());
     if (!c) return;
+    document.getElementById('cd-avatar').innerHTML = renderAvatarHtml(c, 'avatar');
     document.getElementById('cd-name').textContent = c.channelName || c.name;
     document.getElementById('cd-desc').textContent = c.channelDesc || '';
     const vids = state.feeds.filter(f => String(f.author).toLowerCase() === String(authorName).toLowerCase());
     document.getElementById('cd-videos').innerHTML = vids.map(v => {
       const isImg = v.mediaType === 'image' || String(v.videoUrl).startsWith('data:image');
       return `
-        <div class="news-card">
-          ${isImg ? `<img class="news-img" src="${v.videoUrl}">` : `<video src="${v.videoUrl}" controls style="width:100%; height:220px; background:#000;"></video>`}
-          <div class="news-body">
+        <div class="video-tile">
+          ${isImg ? `<img src="${v.videoUrl}">` : `<video src="${v.videoUrl}" controls></video>`}
+          <div class="video-tile-body">
             <strong>${escapeHtml(v.title)}</strong>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;">❤️ ${Number(v.likes || 0)} Likes</div>
+            <div style="font-size:12px; color:var(--muted);">❤️ ${Number(v.likes || 0)} Likes</div>
           </div>
         </div>
       `;
@@ -770,7 +904,7 @@
     const clean = target.trim();
     if (clean.toLowerCase() === state.currentUser.name.toLowerCase()) { toast('Du kannst nicht mit dir selbst chatten.', 'error'); return; }
     const exists = state.users.find(u => String(u.name).toLowerCase() === clean.toLowerCase());
-    if (!exists) { toast(`Du kannst nicht mit „${clean}“ chatten – dieser Nutzername ist noch nicht vergeben!`, 'error'); return; }
+    if (!exists) { toast(`Nutzer „${clean}“ ist noch nicht vergeben!`, 'error'); return; }
     state.activeChatPartner = exists.name;
     renderChat();
   }
@@ -792,8 +926,7 @@
     saveLocal();
     input.value = '';
     renderChat();
-    const res = await postToSheets({ action: 'sendChat', ...msg });
-    if (!res.ok) toast('Senden verzögert – wird erneut synchronisiert.', 'error');
+    await postToSheets({ action: 'sendChat', ...msg });
   }
 
   async function deleteSingleMessage(id) {
@@ -897,9 +1030,9 @@
       const banned = u.banned === true || u.banned === 'true';
       return `
         <tr>
-          <td><strong>${escapeHtml(u.name)}</strong> ${u.role === 'admin' ? '<span class="admin-pill">Admin</span>' : ''}</td>
+          <td><strong>${escapeHtml(u.name)}</strong> ${u.role === 'admin' ? '<span class="pill pill-admin">Admin</span>' : ''}</td>
           <td>${escapeHtml(u.email)}</td>
-          <td>${isCreatorUser(u) ? `<span class="creator-pill">${escapeHtml(u.channelName)}</span>` : '—'}</td>
+          <td>${isCreatorUser(u) ? `<span class="pill pill-creator">${escapeHtml(u.channelName)}</span>` : '—'}</td>
           <td><span class="badge ${banned ? 'badge-ban' : 'badge-ok'}">${banned ? 'Gesperrt' : 'Aktiv'}</span></td>
           <td>${u.role !== 'admin' ? (banned ? `<button class="btn btn-success btn-sm" onclick="toggleBan('${escapeHtml(u.name)}', false)">Entsperren</button>` : `<button class="btn btn-danger btn-sm" onclick="toggleBan('${escapeHtml(u.name)}', true)">Sperren</button>`) : '—'}</td>
         </tr>`;
@@ -921,17 +1054,16 @@
 
   function renderAll() {
     updateSidebar();
-    renderNews();
     renderChat();
-    if (document.getElementById('tab-creator').classList.contains('hidden')) {
-      renderCreator();
-    }
+    if (document.getElementById('tab-creator').classList.contains('hidden')) renderCreator();
+    if (!document.getElementById('tab-channels').classList.contains('hidden')) renderChannels();
     if (isAdmin(state.currentUser)) renderAdmin();
   }
 
   renderAll();
+  shuffleAndRenderFeed();
   syncFromSheets(false);
-  setInterval(() => syncFromSheets(false), 6000);
+  setInterval(() => syncFromSheets(false), 7000);
 </script>
 </body>
 </html>
