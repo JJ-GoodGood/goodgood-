@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>goodgood!</title>
+  <link rel="icon" type="image/png" href="https://ibb.co/8g8NhggC" />
+  <style>
+    :root {
+      --bg: #f0f6ff;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue-1: #0ea5e9;
+      --blue-2: #2563eb;
+      --blue-3: #1d4ed8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: #dbeafe;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(37, 99, 235, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb, #1e3a8a);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-size: 20px;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.3);
+    }
+    .brand-name {
+      font-size: 22px; font-weight: 900; letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb, #1e40af);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    nav button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600;
+      cursor: pointer; transition: 0.2s; font-size: 14px;
+    }
+    nav button:hover { background: #e0f2fe; color: var(--blue-2); }
+    nav button.active {
+      background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
+      color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+    }
+    .user-chip {
+      font-size: 13px; font-weight: 700; color: var(--blue-3);
+      background: #dbeafe; padding: 6px 12px; border-radius: 999px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .admin-badge {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    }
+
+    main { max-width: 960px; width: 100%; margin: 24px auto; padding: 0 16px; flex: 1; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 20px; margin-bottom: 12px; color: #0f172a; }
+    p.sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, textarea, select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; margin-bottom: 14px;
+      background: #f8fbff; outline: none; transition: 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--blue-2); background: #fff; }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px;
+      font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
+      color: #fff; box-shadow: 0 6px 16px rgba(37,99,235,0.22);
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-secondary { background: #e0f2fe; color: var(--blue-3); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .key-box {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px dashed var(--blue-2); border-radius: 12px;
+      padding: 12px 16px; font-family: monospace; font-size: 15px;
+      font-weight: 700; color: var(--blue-3); margin: 10px 0 16px;
+      word-break: break-all;
+    }
+
+    .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+    @media (max-width: 680px) { .chat-layout { grid-template-columns: 1fr; } }
+    .chat-list { border-right: 1px solid var(--border); padding-right: 12px; }
+    .chat-partner {
+      padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      font-weight: 600; font-size: 14px; margin-bottom: 6px;
+      background: #f8fbff; border: 1px solid transparent;
+    }
+    .chat-partner.active { background: #dbeafe; border-color: var(--blue-2); color: var(--blue-3); }
+    .chat-messages {
+      height: 320px; overflow-y: auto; padding: 12px;
+      background: #f8fbff; border: 1px solid var(--border); border-radius: 12px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+    }
+    .msg { max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
+    .msg.me { align-self: flex-end; background: linear-gradient(135deg, var(--blue-1), var(--blue-2)); color: #fff; }
+    .msg.other { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+    .msg-meta { font-size: 10px; opacity: 0.7; margin-top: 3px; }
+    .chat-send { display: flex; gap: 8px; }
+    .chat-send input { margin-bottom: 0; }
+
+    .item-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      margin-bottom: 14px; background: #f8fbff;
+    }
+    .item-header { display: flex; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 8px; }
+    .item-title { font-weight: 800; font-size: 16px; }
+    .item-meta { font-size: 12px; color: var(--muted); }
+    .feed-player {
+      background: #0f172a; border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; padding: 16px;
+      color: #fff;
+    }
+    .feed-player video { width: 100%; max-height: 440px; border-radius: 12px; background: #000; }
+    .feed-controls { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; justify-content: center; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    .status-banned { color: var(--danger); font-weight: 700; }
+    .status-ok { color: var(--success); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="showTab('news')">
+    <div class="brand-logo">g</div>
+    <div class="brand-name">goodgood!</div>
+  </div>
+  <nav>
+    <button id="nav-news" class="active" onclick="showTab('news')">Nachrichten</button>
+    <button id="nav-feed" onclick="showTab('feed')">Feed</button>
+    <button id="nav-chat" onclick="showTab('chat')">Chat</button>
+    <button id="nav-creator" onclick="showTab('creator')">Creator</button>
+    <button id="nav-admin" class="hidden" onclick="showTab('admin')">Admin</button>
+    <button id="nav-login" onclick="showTab('auth')">Anmelden</button>
+  </nav>
+  <div id="user-display" class="user-chip hidden"></div>
+</header>
+
+<main>
+  <!-- AUTH / ANMELDEN -->
+  <section id="tab-auth" class="hidden">
+    <div class="card" style="max-width:460px; margin:0 auto;">
+      <h2>Bei goodgood! anmelden</h2>
+      <p class="sub">Wähle deinen eindeutigen Nutzernamen und gib deine E-Mail-Adresse ein. Du erhältst deinen persönlichen Nutzerschlüssel.</p>
+      <form onsubmit="handleAuth(event)">
+        <label for="auth-name">Nutzername (jeder Name nur 1x)</label>
+        <input type="text" id="auth-name" placeholder="z. B. Max" required />
+
+        <label for="auth-email">E-Mail-Adresse</label>
+        <input type="text" id="auth-email" placeholder="deine@email.de" required />
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Anmelden / Konto erstellen</button>
+      </form>
+      <div id="auth-key-area" class="hidden" style="margin-top:16px;">
+        <p style="font-size:13px; color:var(--muted);">Dein persönlicher Nutzerschlüssel:</p>
+        <div id="auth-key-value" class="key-box"></div>
+        <button class="btn btn-secondary" onclick="showTab('chat')" style="width:100%;">Weiter zum Chat</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NACHRICHTEN -->
+  <section id="tab-news">
+    <div class="card">
+      <h2>Aktuelle Nachrichten</h2>
+      <p class="sub">Immer aktuell – von der Community für die Community.</p>
+      <div id="news-list"></div>
+    </div>
+  </section>
+
+  <!-- FEED (RANDOM KURZVIDEOS) -->
+  <section id="tab-feed" class="hidden">
+    <div class="card">
+      <h2>Kurzvideo-Feed (max. 30 Sek.)</h2>
+      <p class="sub">Alle hochgeladenen Videos werden zufällig (Random) abgespielt.</p>
+      <div id="feed-container"></div>
+    </div>
+  </section>
+
+  <!-- PRIVATER CHAT -->
+  <section id="tab-chat" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin-bottom:2px;">Private Chats</h2>
+          <p class="sub" style="margin-bottom:0;">Nur du und dein Chatpartner sehen diese Nachrichten.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="startNewChat()">+ Neuer Chat</button>
+      </div>
+
+      <div id="chat-locked" class="hidden" style="padding:20px; text-align:center;">
+        <p class="sub">Bitte melde dich zuerst an, um private Chats zu starten.</p>
+        <button class="btn btn-primary" onclick="showTab('auth')">Jetzt anmelden</button>
+      </div>
+
+      <div id="chat-area" class="chat-layout hidden">
+        <div class="chat-list">
+          <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px;">DEINE CHATS</div>
+          <div id="chat-partners-list"></div>
+        </div>
+        <div>
+          <div id="chat-active-title" style="font-weight:800; margin-bottom:8px; color:var(--blue-3);">Wähle einen Chat oder starte einen neuen</div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form class="chat-send" onsubmit="sendChatMessage(event)">
+            <input type="text" id="chat-input" placeholder="Nachricht schreiben..." required />
+            <button type="submit" class="btn btn-primary">Senden</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREATOR BEREICH -->
+  <section id="tab-creator" class="hidden">
+    <div class="card">
+      <h2>Creator-Bereich</h2>
+      <p class="sub">Teile Nachrichten oder Kurzvideos (max. 30 Sekunden) mit allen auf goodgood!</p>
+
+      <div id="creator-locked" class="hidden" style="padding:20px; text-align:center;">
+        <p class="sub">Bitte melde dich an, um Inhalte hochzuladen.</p>
+        <button class="btn btn-primary" onclick="showTab('auth')">Jetzt anmelden</button>
+      </div>
+
+      <div id="creator-forms" class="hidden">
+        <h3 style="font-size:16px; margin:10px 0 8px;">1. Nachricht hochladen</h3>
+        <form onsubmit="addNews(event)">
+          <label>Überschrift</label>
+          <input type="text" id="news-title" placeholder="Titel der Nachricht" required />
+          <label>Text</label>
+          <textarea id="news-body" placeholder="Was gibt es Neues?" required></textarea>
+          <button type="submit" class="btn btn-primary">Nachricht veröffentlichen</button>
+        </form>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;" />
+
+        <h3 style="font-size:16px; margin:10px 0 8px;">2. Kurzvideo für den Feed hochladen (max. 30 Sek.)</h3>
+        <form onsubmit="addFeed(event)">
+          <label>Videotitel</label>
+          <input type="text" id="feed-title" placeholder="Titel des Videos" required />
+          <label>Video-URL (.mp4 / direkter Videolink)</label>
+          <input type="url" id="feed-url" placeholder="https://.../video.mp4" required />
+          <label>Länge in Sekunden (max. 30)</label>
+          <input type="number" id="feed-duration" min="1" max="30" value="15" required />
+          <button type="submit" class="btn btn-primary">Video im Feed veröffentlichen</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN BEREICH -->
+  <section id="tab-admin" class="hidden">
+    <div class="card">
+      <h2>Admin-Verwaltung</h2>
+      <p class="sub">Du bist als einziger Admin (Jonas) angemeldet. Du kannst Nutzer dauerhaft sperren sowie alle Nachrichten und Videos bearbeiten oder löschen.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nutzername</th>
+              <th>E-Mail</th>
+              <th>Schlüssel</th>
+              <th>Status</th>
+              <th>Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // HIER DEINE GOOGLE APPS SCRIPT WEB-APP-URL (/exec) EINTRAGEN:
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby_1YtCTTTevBeD-NUDxp-UjegfJQQUj-qJ006a7JvCwmQqO9UKQKj_NodtBYZ1Kx1K/exec';
+
+  const ADMIN_NAME = 'jonas';
+  const ADMIN_EMAIL = 'jjcool12';
+
+  let state = {
+    users: JSON.parse(localStorage.getItem('gg_users') || '[]'),
+    chats: JSON.parse(localStorage.getItem('gg_chats') || '[]'),
+    news: JSON.parse(localStorage.getItem('gg_news') || '[]'),
+    feeds: JSON.parse(localStorage.getItem('gg_feeds') || '[]'),
+    currentUser: JSON.parse(localStorage.getItem('gg_currentUser') || 'null'),
+    activeChatPartner: null,
+    currentFeedIndex: 0,
+    shuffledFeeds: []
+  };
+
+  function saveLocal() {
+    localStorage.setItem('gg_users', JSON.stringify(state.users));
+    localStorage.setItem('gg_chats', JSON.stringify(state.chats));
+    localStorage.setItem('gg_news', JSON.stringify(state.news));
+    localStorage.setItem('gg_feeds', JSON.stringify(state.feeds));
+    localStorage.setItem('gg_currentUser', JSON.stringify(state.currentUser));
+  }
+
+  async function syncFromSheets() {
+    if (!GOOGLE_SCRIPT_URL) return;
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL);
+      const data = await res.json();
+      if (data.users) state.users = data.users;
+      if (data.chats) state.chats = data.chats;
+      if (data.news) state.news = data.news;
+      if (data.feeds) state.feeds = data.feeds;
+      saveLocal();
+      renderAll();
+    } catch (e) {
+      console.warn('Sheets-Sync Hinweis:', e);
+    }
+  }
+
+  async function postToSheets(payload) {
+    if (!GOOGLE_SCRIPT_URL) return { ok: true };
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    } catch (e) {
+      console.warn('Sheets-Post Hinweis:', e);
+      return { ok: true };
+    }
+  }
+
+  function generateKey() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'GG-';
+    for (let i = 0; i < 10; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  function isAdminUser(u) {
+    return u && u.role === 'admin';
+  }
+
+  function showTab(tab) {
+    ['auth', 'news', 'feed', 'chat', 'creator', 'admin'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      const btn = document.getElementById('nav-' + t);
+      if (btn) btn.classList.remove('active');
+    });
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    const activeBtn = document.getElementById('nav-' + tab);
+    if (activeBtn) activeBtn.classList.add('active');
+    if (tab === 'feed') shuffleAndRenderFeed();
+    if (tab === 'chat') renderChat();
+    if (tab === 'creator') renderCreator();
+    if (tab === 'admin') renderAdmin();
+    if (tab === 'news') renderNews();
+  }
+
+  async function handleAuth(e) {
+    e.preventDefault();
+    const name = document.getElementById('auth-name').value.trim();
+    const email = document.getElementById('auth-email').value.trim();
+    if (!name || !email) return;
+
+    const isAdmin = (name.toLowerCase() === ADMIN_NAME && email.toLowerCase() === ADMIN_EMAIL);
+    const existing = state.users.find(u => String(u.name).toLowerCase() === name.toLowerCase());
+
+    if (existing && existing.banned && !isAdmin) {
+      alert('Dieses Konto wurde dauerhaft gesperrt.');
+      return;
+    }
+
+    if (isAdmin) {
+      let adminAcc = existing;
+      if (!adminAcc) {
+        adminAcc = {
+          id: 'admin-1',
+          name: 'Jonas',
+          email: 'JJCOOL12',
+          key: 'GG-ADMIN-JONAS',
+          role: 'admin',
+          banned: false
+        };
+        state.users.push(adminAcc);
+        await postToSheets({ action: 'register', ...adminAcc });
+      } else {
+        adminAcc.role = 'admin';
+        adminAcc.banned = false;
+      }
+      state.currentUser = adminAcc;
+      saveLocal();
+      updateHeader();
+      document.getElementById('auth-key-value').textContent = adminAcc.key + ' (ADMIN)';
+      document.getElementById('auth-key-area').classList.remove('hidden');
+      renderAll();
+      return;
+    }
+
+    if (existing) {
+      alert('Dieser Nutzername ist bereits vergeben. Bitte wähle einen anderen.');
+      return;
+    }
+
+    const newUser = {
+      id: Date.now().toString(),
+      name,
+      email,
+      key: generateKey(),
+      role: 'user',
+      banned: false
+    };
+    state.users.push(newUser);
+    state.currentUser = newUser;
+    saveLocal();
+    await postToSheets({ action: 'register', ...newUser });
+
+    updateHeader();
+    document.getElementById('auth-key-value').textContent = newUser.key;
+    document.getElementById('auth-key-area').classList.remove('hidden');
+    renderAll();
+  }
+
+  function logout() {
+    state.currentUser = null;
+    state.activeChatPartner = null;
+    saveLocal();
+    updateHeader();
+    showTab('auth');
+  }
+
+  function updateHeader() {
+    const disp = document.getElementById('user-display');
+    const loginBtn = document.getElementById('nav-login');
+    const adminBtn = document.getElementById('nav-admin');
+
+    if (state.currentUser) {
+      disp.classList.remove('hidden');
+      disp.innerHTML = `${state.currentUser.name} ${isAdminUser(state.currentUser) ? '<span class="admin-badge">ADMIN</span>' : ''} <button class="btn btn-secondary btn-sm" onclick="logout()">Abmelden</button>`;
+      loginBtn.classList.add('hidden');
+      if (isAdminUser(state.currentUser)) {
+        adminBtn.classList.remove('hidden');
+      } else {
+        adminBtn.classList.add('hidden');
+      }
+    } else {
+      disp.classList.add('hidden');
+      loginBtn.classList.remove('hidden');
+      adminBtn.classList.add('hidden');
+    }
+  }
+
+  async function addNews(e) {
+    e.preventDefault();
+    if (!state.currentUser) return;
+    const item = {
+      id: Date.now().toString(),
+      title: document.getElementById('news-title').value.trim(),
+      body: document.getElementById('news-body').value.trim(),
+      author: state.currentUser.name,
+      createdAt: new Date().toLocaleString('de-DE')
+    };
+    state.news.unshift(item);
+    saveLocal();
+    await postToSheets({ action: 'addNews', ...item });
+    e.target.reset();
+    showTab('news');
+  }
+
+  async function editNewsItem(id) {
+    const item = state.news.find(n => String(n.id) === String(id));
+    if (!item) return;
+    const newTitle = prompt('Neuer Titel:', item.title);
+    if (newTitle === null) return;
+    const newBody = prompt('Neuer Text:', item.body);
+    if (newBody === null) return;
+    item.title = newTitle.trim();
+    item.body = newBody.trim();
+    saveLocal();
+    await postToSheets({ action: 'editNews', id, title: item.title, body: item.body });
+    renderNews();
+  }
+
+  async function deleteNewsItem(id) {
+    if (!confirm('Diese Nachricht wirklich löschen?')) return;
+    state.news = state.news.filter(n => String(n.id) !== String(id));
+    saveLocal();
+    await postToSheets({ action: 'deleteNews', id });
+    renderNews();
+  }
+
+  function renderNews() {
+    const el = document.getElementById('news-list');
+    if (state.news.length === 0) {
+      el.innerHTML = '<p class="sub">Noch keine Nachrichten vorhanden. Schreibe die erste im Creator-Bereich!</p>';
+      return;
+    }
+    const admin = isAdminUser(state.currentUser);
+    el.innerHTML = state.news.map(n => `
+      <div class="item-card">
+        <div class="item-header">
+          <div>
+            <div class="item-title">${escapeHtml(n.title)}</div>
+            <div class="item-meta">von ${escapeHtml(n.author)} • ${escapeHtml(n.createdAt || '')}</div>
+          </div>
+          ${admin ? `
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="editNewsItem('${n.id}')">Bearbeiten</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteNewsItem('${n.id}')">Löschen</button>
+            </div>` : ''}
+        </div>
+        <div style="font-size:14px; line-height:1.5; white-space:pre-wrap;">${escapeHtml(n.body)}</div>
+      </div>
+    `).join('');
+  }
+
+  async function addFeed(e) {
+    e.preventDefault();
+    if (!state.currentUser) return;
+    const duration = Math.min(30, Math.max(1, Number(document.getElementById('feed-duration').value) || 15));
+    const item = {
+      id: Date.now().toString(),
+      title: document.getElementById('feed-title').value.trim(),
+      videoUrl: document.getElementById('feed-url').value.trim(),
+      duration,
+      author: state.currentUser.name,
+      createdAt: new Date().toLocaleString('de-DE')
+    };
+    state.feeds.push(item);
+    saveLocal();
+    await postToSheets({ action: 'addFeed', ...item });
+    e.target.reset();
+    showTab('feed');
+  }
+
+  function shuffleAndRenderFeed() {
+    state.shuffledFeeds = [...state.feeds].sort(() => Math.random() - 0.5);
+    state.currentFeedIndex = 0;
+    renderFeed();
+  }
+
+  function nextRandomFeed() {
+    if (state.shuffledFeeds.length === 0) return;
+    state.currentFeedIndex = (state.currentFeedIndex + 1) % state.shuffledFeeds.length;
+    renderFeed();
+  }
+
+  async function editFeedItem(id) {
+    const item = state.feeds.find(f => String(f.id) === String(id));
+    if (!item) return;
+    const newTitle = prompt('Neuer Videotitel:', item.title);
+    if (newTitle === null) return;
+    const newUrl = prompt('Neue Video-URL:', item.videoUrl);
+    if (newUrl === null) return;
+    item.title = newTitle.trim();
+    item.videoUrl = newUrl.trim();
+    saveLocal();
+    await postToSheets({ action: 'editFeed', id, title: item.title, videoUrl: item.videoUrl });
+    shuffleAndRenderFeed();
+  }
+
+  async function deleteFeedItem(id) {
+    if (!confirm('Dieses Video wirklich löschen?')) return;
+    state.feeds = state.feeds.filter(f => String(f.id) !== String(id));
+    saveLocal();
+    await postToSheets({ action: 'deleteFeed', id });
+    shuffleAndRenderFeed();
+  }
+
+  function renderFeed() {
+    const el = document.getElementById('feed-container');
+    if (state.shuffledFeeds.length === 0) {
+      el.innerHTML = '<p class="sub">Noch keine Videos im Feed. Lade im Creator-Bereich das erste Kurzvideo (max. 30 Sek.) hoch!</p>';
+      return;
+    }
+    const v = state.shuffledFeeds[state.currentFeedIndex];
+    const admin = isAdminUser(state.currentUser);
+    el.innerHTML = `
+      <div class="feed-player">
+        <video src="${escapeHtml(v.videoUrl)}" controls autoplay onended="nextRandomFeed()"></video>
+        <div style="margin-top:12px; text-align:center;">
+          <div style="font-weight:800; font-size:17px;">${escapeHtml(v.title)}</div>
+          <div style="font-size:12px; opacity:0.75;">von ${escapeHtml(v.author)} • max. ${v.duration} Sek.</div>
+        </div>
+        <div class="feed-controls">
+          <button class="btn btn-primary btn-sm" onclick="nextRandomFeed()">🎲 Nächstes zufälliges Video</button>
+          <button class="btn btn-secondary btn-sm" onclick="shuffleAndRenderFeed()">🔀 Neu mischen</button>
+          ${admin ? `
+            <button class="btn btn-secondary btn-sm" onclick="editFeedItem('${v.id}')">Bearbeiten</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteFeedItem('${v.id}')">Löschen</button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function startNewChat() {
+    if (!state.currentUser) return showTab('auth');
+    const target = prompt('Gib den exakten Nutzernamen der Person ein, mit der du chatten möchtest:');
+    if (!target) return;
+    const clean = target.trim();
+    if (clean.toLowerCase() === state.currentUser.name.toLowerCase()) {
+      alert('Du kannst keinen Chat mit dir selbst starten.');
+      return;
+    }
+    state.activeChatPartner = clean;
+    renderChat();
+  }
+
+  async function sendChatMessage(e) {
+    e.preventDefault();
+    if (!state.currentUser || !state.activeChatPartner) {
+      alert('Bitte wähle zuerst einen Chatpartner aus (+ Neuer Chat).');
+      return;
+    }
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const msg = {
+      id: Date.now().toString(),
+      fromName: state.currentUser.name,
+      toName: state.activeChatPartner,
+      text,
+      timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+    };
+    state.chats.push(msg);
+    saveLocal();
+    input.value = '';
+    renderChat();
+    await postToSheets({ action: 'sendChat', ...msg });
+  }
+
+  function renderChat() {
+    const locked = document.getElementById('chat-locked');
+    const area = document.getElementById('chat-area');
+    if (!state.currentUser) {
+      locked.classList.remove('hidden');
+      area.classList.add('hidden');
+      return;
+    }
+    locked.classList.add('hidden');
+    area.classList.remove('hidden');
+
+    const me = state.currentUser.name.toLowerCase();
+    const myChats = state.chats.filter(c =>
+      String(c.fromName).toLowerCase() === me || String(c.toName).toLowerCase() === me
+    );
+
+    const partnerSet = new Set();
+    myChats.forEach(c => {
+      partnerSet.add(String(c.fromName).toLowerCase() === me ? c.toName : c.fromName);
+    });
+    if (state.activeChatPartner) partnerSet.add(state.activeChatPartner);
+
+    const partnersList = document.getElementById('chat-partners-list');
+    const partners = Array.from(partnerSet);
+    partnersList.innerHTML = partners.length === 0
+      ? '<p style="font-size:12px; color:var(--muted);">Noch keine Chats. Klicke auf „+ Neuer Chat“.</p>'
+      : partners.map(p => `
+        <div class="chat-partner ${state.activeChatPartner && p.toLowerCase() === state.activeChatPartner.toLowerCase() ? 'active' : ''}"
+             onclick="state.activeChatPartner='${escapeHtml(p)}'; renderChat();">
+          ${escapeHtml(p)}
+        </div>
+      `).join('');
+
+    const titleEl = document.getElementById('chat-active-title');
+    const msgEl = document.getElementById('chat-messages');
+    if (!state.activeChatPartner) {
+      titleEl.textContent = 'Wähle einen Chat oder starte einen neuen';
+      msgEl.innerHTML = '';
+      return;
+    }
+    titleEl.textContent = 'Privater Chat mit ' + state.activeChatPartner;
+    const active = state.activeChatPartner.toLowerCase();
+    const conv = myChats.filter(c =>
+      (String(c.fromName).toLowerCase() === me && String(c.toName).toLowerCase() === active) ||
+      (String(c.fromName).toLowerCase() === active && String(c.toName).toLowerCase() === me)
+    );
+    msgEl.innerHTML = conv.length === 0
+      ? '<p style="font-size:13px; color:var(--muted); text-align:center; margin-top:20px;">Schreibe die erste Nachricht!</p>'
+      : conv.map(c => {
+        const isMe = String(c.fromName).toLowerCase() === me;
+        return `<div class="msg ${isMe ? 'me' : 'other'}">${escapeHtml(c.text)}<div class="msg-meta">${escapeHtml(c.timestamp || '')}</div></div>`;
+      }).join('');
+    msgEl.scrollTop = msgEl.scrollHeight;
+  }
+
+  function renderCreator() {
+    const locked = document.getElementById('creator-locked');
+    const forms = document.getElementById('creator-forms');
+    if (!state.currentUser) {
+      locked.classList.remove('hidden');
+      forms.classList.add('hidden');
+    } else {
+      locked.classList.add('hidden');
+      forms.classList.remove('hidden');
+    }
+  }
+
+  async function banUser(targetName) {
+    if (!confirm(`Nutzer "${targetName}" wirklich für immer sperren?`)) return;
+    const u = state.users.find(x => String(x.name).toLowerCase() === String(targetName).toLowerCase());
+    if (u) u.banned = true;
+    saveLocal();
+    await postToSheets({ action: 'banUser', targetName });
+    renderAdmin();
+  }
+
+  function renderAdmin() {
+    if (!isAdminUser(state.currentUser)) return;
+    const tbody = document.getElementById('admin-users-body');
+    tbody.innerHTML = state.users.map(u => `
+      <tr>
+        <td><strong>${escapeHtml(u.name)}</strong> ${u.role === 'admin' ? '<span class="admin-badge">ADMIN</span>' : ''}</td>
+        <td>${escapeHtml(u.email)}</td>
+        <td style="font-family:monospace;">${escapeHtml(u.key)}</td>
+        <td>${u.banned ? '<span class="status-banned">Gesperrt</span>' : '<span class="status-ok">Aktiv</span>'}</td>
+        <td>
+          ${u.role !== 'admin' && !u.banned
+            ? `<button class="btn btn-danger btn-sm" onclick="banUser('${escapeHtml(u.name)}')">Für immer sperren</button>`
+            : '—'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  function renderAll() {
+    updateHeader();
+    renderNews();
+    renderChat();
+    renderCreator();
+    if (isAdminUser(state.currentUser)) renderAdmin();
+  }
+
+  renderAll();
+  syncFromSheets();
+</script>
+</body>
+</html>
